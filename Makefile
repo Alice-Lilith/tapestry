@@ -7,6 +7,9 @@ help: ## list targets
 install: ## pnpm install, only when the lockfile changed
 	@$(PNPM) install --frozen-lockfile 2>/dev/null || $(PNPM) install
 
+dev: ## run the component showcase
+	$(PNPM) exec vite
+
 check: typecheck lint test ## everything CI would run
 
 typecheck: ## tsc --noEmit
@@ -24,4 +27,4 @@ test: ## vitest once
 test-watch: ## vitest in watch mode
 	$(PNPM) exec vitest
 
-.PHONY: help install check typecheck lint format test test-watch
+.PHONY: help install dev check typecheck lint format test test-watch

@@ -1,12 +1,15 @@
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
-// Vite is only used to run Vitest here; tapestry ships TypeScript source, not a build.
 export default defineConfig({
-  plugins: [react()],
+  root: "site",
+  plugins: [react(), tailwindcss()],
+  server: { host: true, allowedHosts: true },
+  build: { outDir: "../dist", emptyOutDir: true },
   test: {
-    globals: true,
+    root: ".",
     environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
+    setupFiles: ["@testing-library/jest-dom/vitest"],
   },
 });

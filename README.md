@@ -1,25 +1,32 @@
 # tapestry
 
-Shared React components, theme tokens, and Tauri helpers for my desktop apps.
+The shared design system for my apps: tokens, components, and motion built on Tailwind 4, Radix, and Motion. The apps share a look and feel; each picks its own colors and layout.
+
+Run `make dev` to open the showcase.
 
 ## Use from an app
 
-```jsonc
-// apps/desktop/package.json
-"dependencies": { "@alice-lilith/tapestry": "link:../../../tapestry" }
+Add tapestry and its peers. Pin tapestry to a commit:
+
+```sh
+pnpm add github:Alice-Lilith/tapestry#<commit> motion tailwindcss @tailwindcss/vite
 ```
 
-```ts
-// vite.config.ts — keep a single copy of React across the symlink
-resolve: {
-  dedupe: ["react", "react-dom", "react-router"];
+Import the styles in the app's stylesheet, then override any tokens:
+
+```css
+@import "@alice-lilith/tapestry/styles.css";
+@source "./";
+
+@theme {
+  --color-accent: #d9480f;
 }
 ```
 
-```ts
-import "@alice-lilith/tapestry/styles.css"; // before the app's own index.css
-import { AppHeader, Background, useTheme, useBgStyle } from "@alice-lilith/tapestry";
-import { createSettingsStore, resolveServerUrl } from "@alice-lilith/tapestry/tauri";
+```tsx
+import { Button, PageHeader, SegmentedControl } from "@alice-lilith/tapestry";
 ```
 
-See [CLAUDE.md](CLAUDE.md) for what lives here and why.
+To work on tapestry and an app at the same time, run `pnpm link ../tapestry` in the app. Your tapestry edits then show up live in the app.
+
+See [AGENTS.md](AGENTS.md) for the rules behind it.
