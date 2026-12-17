@@ -25,6 +25,7 @@ import {
   SegmentedControl,
   Skeleton,
   Slider,
+  TapZones,
   Toolbar,
   ToolbarSeparator,
 } from "../src/index.ts";
@@ -230,8 +231,17 @@ function ControlsDemo() {
   const [layout, setLayout] = useState("single");
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
   const [page, setPage] = useState(3);
+  const [tapped, setTapped] = useState("Tap the left, middle, or right of this panel");
   return (
     <div className="flex flex-col items-start gap-6">
+      <div className="relative grid h-40 w-full max-w-md place-items-center rounded-2xl bg-surface text-sm text-muted ring-1 ring-line">
+        {tapped}
+        <TapZones
+          left={{ label: "Previous", onTap: () => setTapped("Previous") }}
+          center={{ label: "Toggle controls", onTap: () => setTapped("Toggle controls") }}
+          right={{ label: "Next", onTap: () => setTapped("Next") }}
+        />
+      </div>
       <Row>
         <SegmentedControl
           label="Direction"

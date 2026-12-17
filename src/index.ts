@@ -17,5 +17,6 @@ export {
   type SegmentedOption,
 } from "./components/SegmentedControl.tsx";
 export { Slider, type SliderProps } from "./components/Slider.tsx";
+export { TapZones, type TapZone, type TapZonesProps } from "./components/TapZones.tsx";
 export { Toolbar, ToolbarSeparator } from "./components/Toolbar.tsx";
 export { Tooltip, type TooltipProps } from "./components/Tooltip.tsx";
