@@ -13,10 +13,45 @@ The shared design system for Lilith's apps: reader, recipes, a calendar, budgeti
 - Ship TypeScript source with no build step. The apps' Vite and Tailwind compile it, and `styles.css` registers `src/` as a Tailwind source.
 - Style only with Tailwind classes and the semantic tokens. Never hard-code a color in a component, so an app can restyle everything by overriding tokens in its own `@theme`.
 - Build interactive pieces on Radix primitives (`radix-ui`) for keyboard and screen reader support, and animate with `motion`.
-- Keep components generic. Anything every app could use belongs here from the start, such as buttons, inputs, controls, surfaces, page structure, and feedback. Anything tied to one app's data, such as a book cover tile, stays in that app.
 - `react`, `react-dom`, `motion`, and `tailwindcss` are peer dependencies, so apps never load two copies.
 - Add every new component to the showcase, in both light and dark.
 - Changing a token or a component's props changes every app. Mark it as breaking (`!`) in the commit and update the apps that use it.
+
+## What belongs here
+
+Shared early is the default. A piece of UI moves here the first time it is written, not once it has been copied, when any of these is true:
+
+- It is an interactive control: anything that renders a `button`, `input`, `select`, `textarea`, slider, toggle, menu, dialog, popover, or tooltip. Apps enforce this with lint.
+- It is page structure or a surface every app has: headers, toolbars, sheets, panels, empty states, alerts, loading placeholders, backgrounds.
+- It is an interaction pattern another app could plausibly use, even if only one app uses it today: drag and drop, tap zones in a full screen viewer, a grid that animates its items, a search field.
+- It defines a visual choice that should feel the same across apps: a color, shadow, radius, spacing step, easing, or animation. That becomes a token in `styles.css`.
+
+It stays in the app when it is built around that app's own data or vocabulary, such as a book cover, a recipe card, a budget row, or a calendar cell. Even then it is assembled from tapestry pieces and tokens. When unsure, ask whether a recipes, calendar, or budgeting app would want it with different content. If yes, it belongs here.
+
+## Moving a component here
+
+1. Write it in `src/components/` with props named for what it does, not for the app it came from: `TapZones` with `left` and `right`, not `PageTurner` with `onNextPage`. It takes no app types.
+2. Export it from `src/index.ts`, add it to the showcase, and add a test when it has behavior worth protecting.
+3. Run `make check`, commit as `feat(<component>): ...`, and push.
+4. In each app, point the tapestry dependency at the new commit, replace the app's copy with the import, and commit as `build: bump tapestry and use <Component>`.
+
+While working on both at once, run `pnpm link ../tapestry` in the app so edits show up live, then pin the commit before committing the app.
+
+## Guidance for apps
+
+Every app that uses tapestry copies this section into its own `AGENTS.md`, so agents working there know to send shared UI here:
+
+```markdown
+## Shared UI lives in tapestry
+
+This app's UI is built from [tapestry](https://github.com/Alice-Lilith/tapestry), the design system shared by all of Lilith's apps. Before writing a component, read tapestry's AGENTS.md, "What belongs here".
+
+- Use tapestry's components and tokens first. Never hard-code a color, shadow, radius, or easing; add or override a token instead.
+- Anything that renders a raw `button`, `input`, `select`, or `textarea` belongs in tapestry. Lint fails on those elements here.
+- When a new piece of UI could serve another app with different content, build it in tapestry first, push it, and bump the pinned commit here. Don't build it here and plan to move it later.
+- When you notice existing code here that fits tapestry, move it as part of your change, or say so in your final message.
+- Only pieces built around this app's own data stay here, and they are assembled from tapestry pieces.
+```
 
 ## Commands
 
