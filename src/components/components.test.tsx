@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { Menu } from "./Menu.tsx";
 import { Popover } from "./Popover.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
@@ -131,6 +132,34 @@ describe("Sheet and ConfirmDialog", () => {
     await userEvent.click(remove);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(remove).toHaveFocus();
+  });
+
+  it("return focus to a menu's trigger when a menu item opened them", async () => {
+    function Example() {
+      const [confirm, setConfirm] = useState(false);
+      return (
+        <>
+          <Menu
+            trigger={<Button>More</Button>}
+            items={[{ label: "Delete", onSelect: () => setConfirm(true) }]}
+          />
+          <ConfirmDialog
+            open={confirm}
+            onOpenChange={setConfirm}
+            title="Delete it?"
+            description="It can't be recovered."
+            confirmLabel="Delete it"
+            onConfirm={() => undefined}
+          />
+        </>
+      );
+    }
+    render(<Example />);
+    const more = screen.getByRole("button", { name: "More" });
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(more).toHaveFocus();
   });
 });
 
