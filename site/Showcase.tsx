@@ -14,6 +14,7 @@ import {
   Alert,
   AppShell,
   Button,
+  CodeBlock,
   ConfirmDialog,
   DropZone,
   EmptyState,
@@ -328,6 +329,10 @@ export function Showcase() {
               action={<Button variant="primary">Add files</Button>}
             />
           </Card>
+          <CodeBlock
+            className="mt-4 max-w-xl"
+            code={"git clone https://github.com/Alice-Lilith/tapestry\ncd tapestry\nmake dev"}
+          />
         </Section>
 
         <Section
