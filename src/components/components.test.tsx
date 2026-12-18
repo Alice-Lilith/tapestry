@@ -8,6 +8,7 @@ import { Popover } from "./Popover.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
 import { Sheet } from "./Sheet.tsx";
+import { TextField } from "./TextField.tsx";
 import { ThemeSwitch } from "./Theme.tsx";
 
 describe("Button", () => {
@@ -175,5 +176,31 @@ describe("SketchPad", () => {
         [90, 80],
       ],
     ]);
+  });
+});
+
+describe("TextField", () => {
+  function Bucket() {
+    const [value, setValue] = useState("");
+    return (
+      <TextField
+        label="Bucket"
+        hint="Lowercase only."
+        error={/[A-Z]/.test(value) ? "No capitals." : undefined}
+        value={value}
+        onValueChange={setValue}
+      />
+    );
+  }
+
+  it("names the input by its label, then swaps its hint for the error", async () => {
+    render(<Bucket />);
+    const input = screen.getByRole("textbox", { name: "Bucket" });
+    expect(input).toHaveAccessibleDescription("Lowercase only.");
+    expect(input).not.toBeInvalid();
+    await userEvent.type(input, "Shelf");
+    expect(input).toHaveValue("Shelf");
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription("No capitals.");
   });
 });

@@ -36,6 +36,7 @@ import {
   Switch,
   Tabs,
   TapZones,
+  TextField,
   ThemeSwitch,
   type SketchStroke,
 } from "../src/index.ts";
@@ -126,6 +127,8 @@ export function Showcase() {
   const [range, setRange] = useState<"day" | "week" | "month">("week");
   const [layout, setLayout] = useState<"single" | "spread" | "scroll">("single");
   const [query, setQuery] = useState("");
+  const [bucket, setBucket] = useState("");
+  const [secret, setSecret] = useState("not-a-real-key");
   const [wide, setWide] = useState(true);
   const [slider, setSlider] = useState(4);
   const [frame, setFrame] = useState(2);
@@ -289,6 +292,25 @@ export function Showcase() {
               <Slider label="Page" value={slider} max={11} onValueChange={setSlider} />
               <p className="text-sm text-muted tabular-nums">Page {slider + 1} of 12</p>
             </div>
+            <TextField
+              label="Bucket"
+              placeholder="library"
+              hint="Lowercase letters, numbers, and hyphens."
+              error={
+                /[^a-z0-9-]/.test(bucket)
+                  ? "Use only lowercase letters, numbers, and hyphens."
+                  : undefined
+              }
+              value={bucket}
+              onValueChange={setBucket}
+            />
+            <TextField
+              label="Secret access key"
+              type="password"
+              autoComplete="off"
+              value={secret}
+              onValueChange={setSecret}
+            />
           </div>
           {removed && (
             <Alert className="mt-6 max-w-3xl">

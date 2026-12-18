@@ -40,6 +40,7 @@ export {
 export { Switch, type SwitchProps } from "./components/Switch.tsx";
 export { Tabs, type TabItem, type TabsProps } from "./components/Tabs.tsx";
 export { TapZones, type TapZone, type TapZonesProps } from "./components/TapZones.tsx";
+export { TextField, type TextFieldProps } from "./components/TextField.tsx";
 export { ThemeSwitch, useTheme, type ThemeChoice } from "./components/Theme.tsx";
 export { Thread } from "./components/Thread.tsx";
 export { Toolbar, ToolbarSeparator } from "./components/Toolbar.tsx";
