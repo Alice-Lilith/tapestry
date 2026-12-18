@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
+import { CodeBlock } from "./CodeBlock.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { Menu } from "./Menu.tsx";
 import { Popover } from "./Popover.tsx";
@@ -34,6 +35,17 @@ describe("Button", () => {
     const link = screen.getByRole("link", { name: "Books" });
     expect(link).not.toHaveAttribute("type");
     expect(link).toHaveClass("rounded-md");
+  });
+});
+
+describe("CodeBlock", () => {
+  it("copies its code and says so on the button", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render(<CodeBlock code={"make install\nmake dev"} />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
+    expect(writeText.mock.calls).toEqual([["make install\nmake dev"]]);
   });
 });
 
