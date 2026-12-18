@@ -9,17 +9,18 @@ Run `make dev` to open the showcase.
 Add tapestry and its peers. Pin tapestry to a commit:
 
 ```sh
-pnpm add github:Alice-Lilith/tapestry#<commit> motion tailwindcss @tailwindcss/vite
+pnpm add github:Alice-Lilith/tapestry#<commit> motion lucide-react tailwindcss @tailwindcss/vite
 ```
 
-Import the styles in the app's stylesheet, then override any tokens:
+Import the styles in the app's stylesheet, then set the app's accent. `accent` fills buttons and the thread, and `accent-ink` colors small text, so it needs 4.5:1 against the background in both themes:
 
 ```css
 @import "@alice-lilith/tapestry/styles.css";
 @source "./";
 
 @theme {
-  --color-accent: #d9480f;
+  --color-accent: #b52b27;
+  --color-accent-ink: light-dark(#b52b27, #d0665f);
 }
 ```
 
