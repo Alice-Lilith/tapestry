@@ -2,7 +2,7 @@ import { Dialog } from "radix-ui";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../cn.ts";
-import { IconButton } from "./IconButton.tsx";
+import { Button } from "./Button.tsx";
 
 export interface SheetProps {
   title: ReactNode;
@@ -36,9 +36,9 @@ export function Sheet({
           <header className="flex items-center justify-between gap-3">
             <Dialog.Title className="font-display text-display-sm">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <IconButton label={closeLabel}>
+              <Button variant="quiet" aria-label={closeLabel} className="size-11 px-0">
                 <X />
-              </IconButton>
+              </Button>
             </Dialog.Close>
           </header>
           {description ? (

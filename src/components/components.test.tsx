@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
+import { Sheet } from "./Sheet.tsx";
 import { ThemeSwitch } from "./Theme.tsx";
 
 describe("Button", () => {
@@ -71,5 +72,22 @@ describe("ThemeSwitch", () => {
     expect(document.documentElement).not.toHaveAttribute("data-theme");
     expect(localStorage.getItem("tapestry-theme")).toBeNull();
     unmount();
+  });
+});
+
+describe("Sheet", () => {
+  it("closes on the first Escape after opening", async () => {
+    function Example() {
+      const [open, setOpen] = useState(true);
+      return (
+        <Sheet title="Reading" open={open} onOpenChange={setOpen} closeLabel="Close settings">
+          <p>Body</p>
+        </Sheet>
+      );
+    }
+    render(<Example />);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
