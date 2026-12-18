@@ -30,17 +30,14 @@ export function Slider({
       step={step}
       dir={dir}
       onValueChange={([next]) => next !== undefined && onValueChange(next)}
-      className={cn(
-        "group relative flex h-6 w-full touch-none items-center select-none",
-        className,
-      )}
+      className={cn("relative flex h-11 w-full touch-none items-center select-none", className)}
     >
-      <Primitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-fg/15 transition-[height] group-hover:h-2">
-        <Primitive.Range className="absolute h-full rounded-full bg-accent" />
+      <Primitive.Track className="relative h-(--thread) grow bg-line">
+        <Primitive.Range className="absolute h-full bg-accent" />
       </Primitive.Track>
       <Primitive.Thumb
         aria-label={label}
-        className="block size-4 rounded-full bg-accent shadow-lg ring-4 ring-accent/25 transition duration-200 ease-spring hover:scale-110 focus-visible:ring-8 focus-visible:outline-none"
+        className="block h-5 w-2.5 cursor-grab rounded-[3px] bg-accent transition-transform duration-150 hover:scale-110 active:cursor-grabbing"
       />
     </Primitive.Root>
   );

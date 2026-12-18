@@ -43,9 +43,9 @@ export function DropZone({ label, onFiles, children, className }: DropZoneProps)
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-3xl border-2 border-dashed border-accent/60 bg-canvas/60 backdrop-blur-md"
+            className="pointer-events-none fixed inset-3 z-40 grid place-items-center rounded-lg border-2 border-dashed border-accent bg-canvas/75 backdrop-blur-sm"
           >
-            <p className="text-lg font-medium">{label}</p>
+            <p className="font-display text-display-md">{label}</p>
           </motion.div>
         )}
       </AnimatePresence>

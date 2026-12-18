@@ -7,16 +7,16 @@ export interface TooltipProps {
   children: ReactNode;
 }
 
-export function Tooltip({ content, side = "top", children }: TooltipProps) {
+export function Tooltip({ content, side = "bottom", children }: TooltipProps) {
   return (
-    <Primitive.Provider delayDuration={400} skipDelayDuration={200}>
+    <Primitive.Provider delayDuration={500} skipDelayDuration={200}>
       <Primitive.Root>
         <Primitive.Trigger asChild>{children}</Primitive.Trigger>
         <Primitive.Portal>
           <Primitive.Content
             side={side}
             sideOffset={8}
-            className="z-50 animate-pop-in rounded-lg bg-fg px-2.5 py-1.5 text-xs font-medium text-canvas shadow-xl"
+            className="z-50 animate-pop-in rounded-sm bg-fg px-2.5 py-1.5 text-xs font-semibold text-canvas shadow-lift"
           >
             {content}
           </Primitive.Content>

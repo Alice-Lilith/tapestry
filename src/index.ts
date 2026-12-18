@@ -1,22 +1,38 @@
 export { cn } from "./cn.ts";
-export { Ambient, type AmbientProps } from "./components/Ambient.tsx";
 export {
   Button,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
 } from "./components/Button.tsx";
+export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDialog.tsx";
 export { DropZone, type DropZoneProps } from "./components/DropZone.tsx";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState.tsx";
 export { Alert, Skeleton, type AlertProps } from "./components/Feedback.tsx";
+export { Filmstrip, type FilmstripItem, type FilmstripProps } from "./components/Filmstrip.tsx";
+export { Halftone, type HalftoneProps } from "./components/Halftone.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton.tsx";
+export { Menu, type MenuItem, type MenuProps } from "./components/Menu.tsx";
 export { PageHeader, type PageHeaderProps } from "./components/PageHeader.tsx";
+export { Progress, type ProgressProps } from "./components/Progress.tsx";
+export { SearchField, type SearchFieldProps } from "./components/SearchField.tsx";
 export {
   SegmentedControl,
   type SegmentedControlProps,
   type SegmentedOption,
 } from "./components/SegmentedControl.tsx";
+export { Sheet, SheetSection, type SheetProps } from "./components/Sheet.tsx";
 export { Slider, type SliderProps } from "./components/Slider.tsx";
+export {
+  StepMeter,
+  type Step,
+  type StepMeterProps,
+  type StepState,
+} from "./components/StepMeter.tsx";
+export { Switch, type SwitchProps } from "./components/Switch.tsx";
+export { Tabs, type TabItem, type TabsProps } from "./components/Tabs.tsx";
 export { TapZones, type TapZone, type TapZonesProps } from "./components/TapZones.tsx";
+export { ThemeSwitch, useTheme, type ThemeChoice } from "./components/Theme.tsx";
+export { Thread } from "./components/Thread.tsx";
 export { Toolbar, ToolbarSeparator } from "./components/Toolbar.tsx";
 export { Tooltip, type TooltipProps } from "./components/Tooltip.tsx";

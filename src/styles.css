@@ -1,31 +1,68 @@
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/shippori-mincho-b1/500.css";
+@import "@fontsource/shippori-mincho-b1/700.css";
+@import "@fontsource/zen-kaku-gothic-new/400.css";
+@import "@fontsource/zen-kaku-gothic-new/500.css";
+@import "@fontsource/zen-kaku-gothic-new/700.css";
+@import "@fontsource-variable/noto-serif-sc";
+@import "@fontsource-variable/noto-sans-sc";
 @import "tailwindcss";
 @source "./";
 
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Fraunces Variable", "Shippori Mincho B1", "Noto Serif SC Variable", ui-serif, Georgia, serif;
+  --font-sans:
+    "Instrument Sans Variable", "Zen Kaku Gothic New", "Noto Sans SC Variable", ui-sans-serif,
+    system-ui, sans-serif;
 
-  --color-canvas: light-dark(#f5f5f7, #08080c);
-  --color-surface: light-dark(#ffffff, #111117);
-  --color-raised: light-dark(#ebebf0, #1b1b23);
-  --color-line: light-dark(rgb(16 16 32 / 0.1), rgb(255 255 255 / 0.1));
-  --color-glass: light-dark(rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.08));
-  --color-fg: light-dark(#111117, #f4f4f7);
-  --color-muted: light-dark(#5c5c6b, #a3a3b2);
-  --color-subtle: light-dark(#8a8a98, #6c6c7b);
-  --color-accent: light-dark(#5a48e0, #7464ff);
-  --color-on-accent: #ffffff;
-  --color-danger: light-dark(#c42b3b, #e5484d);
+  --color-canvas: light-dark(#f4efe6, #0e0d0c);
+  --color-surface: light-dark(#fbf8f2, #171513);
+  --color-raised: light-dark(#ebe4d8, #22201d);
+  --color-line: light-dark(rgb(40 30 20 / 0.12), rgb(255 248 235 / 0.1));
+  --color-fg: light-dark(#1d1a16, #f3eee6);
+  --color-muted: light-dark(#5e564c, #b3aca1);
+  --color-subtle: light-dark(#6f675c, #9a9184);
+  --color-accent: #3a5a8c;
+  --color-accent-ink: light-dark(#3a5a8c, #7088ad);
+  --color-on-accent: #fff8f0;
+  --color-danger: light-dark(#b3261e, #ef6a5e);
+  --color-scrim: rgb(8 7 6 / 0.55);
+  --color-paper: #e6dfd1;
+  --color-paper-shade: #a59d8f;
 
-  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
 
-  --animate-pop-in: pop-in 160ms var(--ease-spring);
-  --animate-fade-in: fade-in 200ms var(--ease-spring);
+  --thread: 2px;
+
+  --shadow-lift: 0 18px 40px -18px light-dark(rgb(60 40 20 / 0.45), rgb(0 0 0 / 0.8));
+  --shadow-sheet: 0 30px 80px light-dark(rgb(60 40 20 / 0.25), rgb(0 0 0 / 0.5));
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-pop-in: pop-in 180ms var(--ease-out-soft);
+  --animate-fade-in: fade-in 200ms var(--ease-out-soft);
+  --animate-sheet-in: sheet-in 320ms var(--ease-out-soft);
+  --animate-rise: rise 500ms var(--ease-out-soft) both;
 
   @keyframes pop-in {
     from {
       opacity: 0;
-      transform: translateY(4px) scale(0.96);
+      transform: translateY(4px) scale(0.97);
     }
   }
 
@@ -34,6 +71,47 @@
       opacity: 0;
     }
   }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+
+@utility text-display-sm {
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+@utility text-display-md {
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+@utility text-display-lg {
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.04;
+}
+
+@utility text-display-xl {
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  line-height: 1.02;
 }
 
 @layer base {
@@ -63,7 +141,16 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline: var(--thread) solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
   }
 }

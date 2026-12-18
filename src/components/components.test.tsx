@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
+import { ThemeSwitch } from "./Theme.tsx";
 
 describe("Button", () => {
   it("lets a className override a variant color", () => {
@@ -25,7 +26,7 @@ describe("Button", () => {
     );
     const link = screen.getByRole("link", { name: "Books" });
     expect(link).not.toHaveAttribute("type");
-    expect(link).toHaveClass("rounded-full");
+    expect(link).toHaveClass("rounded-md");
   });
 });
 
@@ -55,5 +56,20 @@ describe("SegmentedControl", () => {
     await userEvent.click(screen.getByRole("radio", { name: "Spread" }));
     expect(onChange.mock.calls).toEqual([["spread"]]);
     expect(screen.getByRole("radio", { name: "Spread" })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+describe("ThemeSwitch", () => {
+  it("pins a chosen theme across reloads and clears it for the system theme", async () => {
+    localStorage.setItem("tapestry-theme", "dark");
+    const { unmount } = render(<ThemeSwitch />);
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    await userEvent.click(screen.getByRole("radio", { name: "Light" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(localStorage.getItem("tapestry-theme")).toBe("light");
+    await userEvent.click(screen.getByRole("radio", { name: "Match system" }));
+    expect(document.documentElement).not.toHaveAttribute("data-theme");
+    expect(localStorage.getItem("tapestry-theme")).toBeNull();
+    unmount();
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@alice-lilith/tapestry",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Shared design system for alice-lilith apps",
   "files": [
@@ -20,7 +20,12 @@
     "build:site": "vite build"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/noto-serif-sc": "^5.3.2",
+    "@fontsource/shippori-mincho-b1": "^5.3.1",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.2",
     "clsx": "^2.1.1",
     "radix-ui": "^1.9.0",
     "tailwind-merge": "^3.7.3"
@@ -46,6 +51,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
+    "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

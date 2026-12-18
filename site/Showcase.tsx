@@ -1,57 +1,134 @@
 import {
-  BookOpen,
-  ChefHat,
   Columns2,
-  Monitor,
-  Moon,
+  Ellipsis,
   Plus,
   Rows3,
-  Settings,
-  Share,
+  Settings2,
   Square,
-  Sun,
+  Trash2,
   TriangleAlert,
-  Wallet,
+  Upload,
 } from "lucide-react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   Alert,
-  Ambient,
   Button,
+  ConfirmDialog,
   DropZone,
   EmptyState,
+  Filmstrip,
+  Halftone,
   IconButton,
+  Menu,
   PageHeader,
+  Progress,
+  SearchField,
   SegmentedControl,
+  Sheet,
+  SheetSection,
   Skeleton,
   Slider,
+  StepMeter,
+  Switch,
+  Tabs,
   TapZones,
-  Toolbar,
-  ToolbarSeparator,
+  ThemeSwitch,
 } from "../src/index.ts";
 
-type Theme = "light" | "dark" | "system";
-
-const apps: {
-  name: string;
-  icon: ReactNode;
-  theme: "light" | "dark";
-  accent: string;
-  onAccent: string;
-}[] = [
-  { name: "Reader", icon: <BookOpen />, theme: "dark", accent: "#f4f4f7", onAccent: "#08080c" },
-  { name: "Recipes", icon: <ChefHat />, theme: "light", accent: "#d9480f", onAccent: "#ffffff" },
-  { name: "Budget", icon: <Wallet />, theme: "dark", accent: "#2fbf71", onAccent: "#04140b" },
+const apps = [
+  {
+    name: "Reader",
+    color: "Lacquer",
+    accent: "#b52b27",
+    ink: "light-dark(#b52b27, #d0665f)",
+    value: 40,
+  },
+  {
+    name: "Recipes",
+    color: "Saffron",
+    accent: "#9a6410",
+    ink: "light-dark(#8a5a0e, #e0a640)",
+    value: 65,
+  },
+  {
+    name: "Budget",
+    color: "Moss",
+    accent: "#3f7a4b",
+    ink: "light-dark(#3f7a4b, #7fb88a)",
+    value: 25,
+  },
+  {
+    name: "Calendar",
+    color: "Indigo",
+    accent: "#4c5bd4",
+    ink: "light-dark(#4250c2, #8f9af0)",
+    value: 80,
+  },
 ];
 
-export function Showcase() {
-  const [theme, setTheme] = useState<Theme>("system");
-  const [dropped, setDropped] = useState<string[]>([]);
+const swatches = [
+  "#c75b39",
+  "#d9a441",
+  "#4f8a5b",
+  "#3a5a8c",
+  "#7b4a8f",
+  "#c9b79c",
+  "#2f6f73",
+  "#b52b27",
+];
 
-  useEffect(() => {
-    if (theme === "system") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+function thumbnail(color: string, wide = false) {
+  const width = wide ? 96 : 48;
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="64"><rect width="${width}" height="64" fill="#efe7d8"/><rect x="5" y="6" width="${width - 10}" height="24" fill="${color}"/><rect x="5" y="34" width="${(width - 13) / 2}" height="24" fill="${color}" opacity=".6"/><rect x="${width / 2 + 1.5}" y="34" width="${(width - 13) / 2}" height="24" fill="${color}" opacity=".35"/></svg>`,
+  )}`;
+}
+
+const halftoneSource = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><defs><linearGradient id="g"><stop offset="0" stop-color="#b52b27"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#3a5a8c"/></linearGradient></defs><rect width="400" height="200" fill="url(#g)"/><circle cx="120" cy="110" r="70" fill="#1d1a16"/><circle cx="300" cy="60" r="40" fill="#f4efe6"/></svg>`,
+)}`;
+
+function Section({
+  title,
+  children,
+  note,
+}: {
+  title: string;
+  note?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="mt-16">
+      <h2 className="font-display text-display-md">{title}</h2>
+      {note && <p className="mt-3 max-w-[62ch] leading-relaxed text-muted">{note}</p>}
+      <div className="mt-6">{children}</div>
+    </section>
+  );
+}
+
+function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={`flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Showcase() {
+  const [tab, setTab] = useState<"overview" | "details" | "history">("overview");
+  const [range, setRange] = useState<"day" | "week" | "month">("week");
+  const [layout, setLayout] = useState<"single" | "spread" | "scroll">("single");
+  const [query, setQuery] = useState("");
+  const [wide, setWide] = useState(true);
+  const [slider, setSlider] = useState(4);
+  const [frame, setFrame] = useState(2);
+  const [sheet, setSheet] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [removed, setRemoved] = useState(false);
+  const [tapped, setTapped] = useState("Tap the left, middle, or right of this panel");
+  const [dropped, setDropped] = useState<string[]>([]);
 
   return (
     <DropZone
@@ -59,77 +136,176 @@ export function Showcase() {
       onFiles={(files) => setDropped(files.map((file) => file.name))}
       className="min-h-dvh"
     >
-      <Ambient />
-      <div className="relative mx-auto max-w-6xl px-5 pt-10 pb-24 sm:px-8">
-        <PageHeader
-          eyebrow="alice-lilith"
-          title="Tapestry"
-          actions={
-            <SegmentedControl
-              label="Theme"
-              iconOnly
-              value={theme}
-              onValueChange={setTheme}
-              options={[
-                { value: "light", label: "Light", icon: <Sun /> },
-                { value: "dark", label: "Dark", icon: <Moon /> },
-                { value: "system", label: "System", icon: <Monitor /> },
-              ]}
-            />
-          }
+      <div className="relative isolate overflow-hidden pb-10">
+        <Halftone
+          src={halftoneSource}
+          className="[mask-image:linear-gradient(250deg,black_5%,transparent_55%)]"
         />
-        <p className="mt-3 max-w-xl text-muted">
-          One set of components, tokens, and motion for every app. Each app picks its own colors and
-          layout; the shapes, type, and feel stay the same.
-        </p>
+        <div className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
+          <PageHeader kicker="Tapestry" title="One voice, many rooms" actions={<ThemeSwitch />} />
+          <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
+            Every app shares the type, the shapes, the motion, and the thread. Each app brings one
+            accent and its own layout.
+          </p>
+        </div>
+      </div>
 
-        <Section title="Same family, different apps">
-          <div className="grid gap-5 md:grid-cols-3">
-            {apps.map((app) => (
-              <AppPreview key={app.name} {...app} />
-            ))}
+      <main className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+        <Section
+          title="The thread marks where you are"
+          note="One 2px line in the accent color is the family signature. It underlines the selected tab and segment, fills progress, marks the current item, and draws focus."
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card>
+              <Tabs
+                label="Example tabs"
+                value={tab}
+                onValueChange={setTab}
+                items={[
+                  { value: "overview", label: "Overview" },
+                  { value: "details", label: "Details", count: 12 },
+                  { value: "history", label: "History", count: 3 },
+                ]}
+              >
+                <p className="pt-4 text-sm text-muted">Showing the {tab} panel.</p>
+              </Tabs>
+            </Card>
+            <Card>
+              <SegmentedControl
+                label="Range"
+                value={range}
+                onValueChange={setRange}
+                options={[
+                  { value: "day", label: "Day" },
+                  { value: "week", label: "Week" },
+                  { value: "month", label: "Month" },
+                ]}
+              />
+              <SegmentedControl
+                label="Layout"
+                iconOnly
+                value={layout}
+                onValueChange={setLayout}
+                options={[
+                  { value: "single", label: "Single page", icon: <Square /> },
+                  { value: "spread", label: "Two-page spread", icon: <Columns2 /> },
+                  { value: "scroll", label: "Vertical scroll", icon: <Rows3 /> },
+                ]}
+              />
+            </Card>
+            <Card>
+              <Progress label="Example progress" value={62} />
+              <p className="text-sm text-muted tabular-nums">62%</p>
+              <StepMeter
+                label="Steps"
+                valueText={`Step ${frame + 1} of 8`}
+                steps={swatches.map((_, index) => ({
+                  state: index < frame ? "done" : index === frame ? "current" : "todo",
+                  weight: index === 5 ? 1.6 : 1,
+                }))}
+              />
+              <p className="text-sm text-muted tabular-nums">Step {frame + 1} of 8</p>
+            </Card>
+            <Card className="overflow-hidden px-0">
+              <Filmstrip
+                label="Frames"
+                current={[frame]}
+                onSelect={setFrame}
+                items={swatches.map((color, index) => ({
+                  key: color,
+                  label: `Frame ${index + 1}`,
+                  thumbnail: <img src={thumbnail(color, index === 5)} alt="" height={64} />,
+                }))}
+              />
+            </Card>
           </div>
         </Section>
 
-        <Section title="Buttons">
-          <Row>
-            <Button>
-              <Plus /> Primary
-            </Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="glass">Glass</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="danger">Delete</Button>
-            <Button disabled>Disabled</Button>
-          </Row>
-          <Row>
-            <Button size="sm">Small</Button>
-            <Button size="md">Medium</Button>
-            <Button size="lg">Large</Button>
-            <IconButton label="Share" size="sm">
-              <Share />
-            </IconButton>
-            <IconButton label="Settings">
-              <Settings />
-            </IconButton>
-            <IconButton label="Add" variant="primary" size="lg">
+        <Section
+          title="Type: a bookish display face over a quiet interface face"
+          note="Fraunces sets titles and Instrument Sans the interface. Japanese text falls through to Shippori Mincho and Zen Kaku Gothic, and simplified Chinese to Noto Serif and Sans SC, loaded only when a page uses them."
+        >
+          <p className="font-display text-display-xl">Fraunces for titles</p>
+          <p className="mt-4 font-display text-display-lg">北斎漫画 初編 · 小尼莫梦乡历险记</p>
+          <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
+            Instrument Sans carries the interface, with Zen Kaku Gothic for 日本語のラベル. It stays
+            clear at small sizes and fits long titles.
+          </p>
+        </Section>
+
+        <Section title="Controls are soft squares, never pills">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="primary">
               <Plus />
+              Primary
+            </Button>
+            <Button>Secondary</Button>
+            <Button variant="quiet">Quiet</Button>
+            <Button variant="danger" onClick={() => setConfirm(true)}>
+              <Trash2 />
+              Remove
+            </Button>
+            <Button disabled>Disabled</Button>
+            <Button size="sm">Small</Button>
+            <Button variant="primary" size="lg">
+              Large
+            </Button>
+            <IconButton label="Open settings" variant="secondary" onClick={() => setSheet(true)}>
+              <Settings2 />
             </IconButton>
-          </Row>
+            <Menu
+              trigger={
+                <IconButton label="More actions" variant="secondary">
+                  <Ellipsis />
+                </IconButton>
+              }
+              items={[
+                { label: "Restore example", icon: <Upload />, onSelect: () => setRemoved(false) },
+                {
+                  label: "Remove",
+                  icon: <Trash2 />,
+                  tone: "danger",
+                  onSelect: () => setConfirm(true),
+                },
+              ]}
+            />
+          </div>
+          <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
+            <SearchField
+              label="Search"
+              placeholder="Search titles"
+              value={query}
+              onValueChange={setQuery}
+            />
+            <Switch label="Show wide pages on their own" checked={wide} onCheckedChange={setWide} />
+            <div>
+              <Slider label="Page" value={slider} max={11} onValueChange={setSlider} />
+              <p className="text-sm text-muted tabular-nums">Page {slider + 1} of 12</p>
+            </div>
+          </div>
+          {removed && (
+            <Alert className="mt-6 max-w-3xl">
+              Removed the example item. Restore it from the menu.
+            </Alert>
+          )}
         </Section>
 
-        <Section title="Controls">
-          <ControlsDemo />
-        </Section>
-
-        <Section title="Feedback">
-          <div className="grid gap-4 md:grid-cols-2">
+        <Section title="Feedback and empty states">
+          <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
             <div className="flex flex-col gap-3">
               <Alert>Imported 3 books into your library.</Alert>
               <Alert tone="danger" icon={<TriangleAlert />}>
                 broken.cbz: No pages found in this archive
               </Alert>
               {dropped.length > 0 && <Alert>Dropped {dropped.join(", ")}</Alert>}
+              <div className="relative grid h-36 place-items-center rounded-lg border border-line bg-surface text-sm text-muted">
+                {tapped}
+                <TapZones
+                  left={{ label: "Left", onTap: () => setTapped("Left zone") }}
+                  center={{ label: "Middle", onTap: () => setTapped("Middle zone") }}
+                  right={{ label: "Right", onTap: () => setTapped("Right zone") }}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <Skeleton className="aspect-[2/3]" />
@@ -137,157 +313,68 @@ export function Showcase() {
               <Skeleton className="aspect-[2/3]" />
             </div>
           </div>
-          <div className="mt-8 rounded-3xl bg-surface/60 py-12 ring-1 ring-line">
+          <Card className="mt-4 py-14">
             <EmptyState
-              icon={<BookOpen />}
-              title="Your shelf is empty"
+              icon={<Upload />}
+              title="Nothing here yet"
               description="Add some files, or drop them anywhere on this page."
-              action={
-                <Button>
-                  <Plus /> Add files
-                </Button>
-              }
+              action={<Button variant="primary">Add files</Button>}
             />
+          </Card>
+        </Section>
+
+        <Section
+          title="Same family, different apps"
+          note="The same pieces in four accents. Only the accent tokens change; the content is placeholder text."
+        >
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {apps.map((app) => (
+              <div
+                key={app.name}
+                style={
+                  { "--color-accent": app.accent, "--color-accent-ink": app.ink } as CSSProperties
+                }
+              >
+                <Card>
+                  <p className="text-sm font-semibold text-accent-ink">{app.name}</p>
+                  <p className="font-display text-display-sm">{app.color}</p>
+                  <Progress label={`${app.name} progress`} value={app.value} />
+                  <Button variant="primary" className="self-start">
+                    Primary
+                  </Button>
+                </Card>
+              </div>
+            ))}
           </div>
         </Section>
-      </div>
-    </DropZone>
-  );
-}
+      </main>
 
-function AppPreview({
-  name,
-  icon,
-  theme,
-  accent,
-  onAccent,
-}: {
-  name: string;
-  icon: ReactNode;
-  theme: "light" | "dark";
-  accent: string;
-  onAccent: string;
-}) {
-  const [view, setView] = useState("grid");
-  const [amount, setAmount] = useState(40);
-  return (
-    <div
-      data-theme={theme}
-      style={{ "--color-accent": accent, "--color-on-accent": onAccent } as CSSProperties}
-      className="relative overflow-hidden rounded-3xl bg-canvas p-5 text-fg shadow-2xl shadow-black/20 ring-1 ring-line"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 -left-16 size-64 rounded-full bg-accent opacity-25 blur-3xl"
-      />
-      <div className="relative">
-        <PageHeader
-          eyebrow={name}
-          title="Library"
-          className="[&_h1]:text-2xl sm:[&_h1]:text-2xl"
-          actions={
-            <IconButton label="Add" variant="primary" size="sm">
-              <Plus />
-            </IconButton>
-          }
-        />
-        <div className="mt-5 grid grid-cols-3 gap-2.5">
-          {[0, 1, 2].map((index) => (
-            <div
-              key={index}
-              className="grid aspect-[3/4] place-items-center rounded-xl bg-surface text-subtle ring-1 ring-line [&_svg]:size-6"
-            >
-              {icon}
-            </div>
-          ))}
-        </div>
-        <Slider
-          label="Amount"
-          value={amount}
-          max={100}
-          onValueChange={setAmount}
-          className="mt-5"
-        />
-        <div className="mt-4 flex items-center justify-between gap-2">
+      <Sheet title="Settings" open={sheet} onOpenChange={setSheet}>
+        <SheetSection label="Layout">
           <SegmentedControl
-            label="View"
-            value={view}
-            onValueChange={setView}
+            label="Layout"
+            stretch
+            value={layout}
+            onValueChange={setLayout}
             options={[
-              { value: "grid", label: "Grid" },
-              { value: "list", label: "List" },
+              { value: "single", label: "Single" },
+              { value: "spread", label: "Spread" },
+              { value: "scroll", label: "Scroll" },
             ]}
           />
-          <Button size="sm" variant="secondary">
-            Settings
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
+        </SheetSection>
+        <Switch label="Show wide pages on their own" checked={wide} onCheckedChange={setWide} />
+      </Sheet>
 
-function ControlsDemo() {
-  const [layout, setLayout] = useState("single");
-  const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
-  const [page, setPage] = useState(3);
-  const [tapped, setTapped] = useState("Tap the left, middle, or right of this panel");
-  return (
-    <div className="flex flex-col items-start gap-6">
-      <div className="relative grid h-40 w-full max-w-md place-items-center rounded-2xl bg-surface text-sm text-muted ring-1 ring-line">
-        {tapped}
-        <TapZones
-          left={{ label: "Previous", onTap: () => setTapped("Previous") }}
-          center={{ label: "Toggle controls", onTap: () => setTapped("Toggle controls") }}
-          right={{ label: "Next", onTap: () => setTapped("Next") }}
-        />
-      </div>
-      <Row>
-        <SegmentedControl
-          label="Direction"
-          value={direction}
-          onValueChange={setDirection}
-          options={[
-            { value: "ltr", label: "Left to right" },
-            { value: "rtl", label: "Right to left" },
-          ]}
-        />
-      </Row>
-      <div className="w-full max-w-md">
-        <Slider label="Page" value={page} max={11} dir={direction} onValueChange={setPage} />
-        <p className="mt-2 text-xs text-subtle">Page {page + 1} of 12</p>
-      </div>
-      <Toolbar aria-label="Reader controls">
-        <SegmentedControl
-          label="Layout"
-          iconOnly
-          value={layout}
-          onValueChange={setLayout}
-          className="bg-transparent p-0"
-          options={[
-            { value: "single", label: "Single page", icon: <Square /> },
-            { value: "spread", label: "Two-page spread", icon: <Columns2 /> },
-            { value: "scroll", label: "Vertical scroll", icon: <Rows3 /> },
-          ]}
-        />
-        <ToolbarSeparator />
-        <Button variant="ghost" size="sm">
-          Comic
-        </Button>
-      </Toolbar>
-    </div>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        tone="danger"
+        title="Remove this item?"
+        description="This removes the example item from the showcase."
+        confirmLabel="Remove"
+        onConfirm={() => setRemoved(true)}
+      />
+    </DropZone>
   );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="mt-16">
-      <h2 className="mb-5 text-sm font-semibold tracking-wide text-subtle uppercase">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-function Row({ children }: { children: ReactNode }) {
-  return <div className="mb-4 flex flex-wrap items-center gap-3">{children}</div>;
 }

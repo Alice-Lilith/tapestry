@@ -7,7 +7,7 @@ export function Toolbar({ className, ...props }: ComponentProps<"div">) {
       role="toolbar"
       {...props}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-glass p-1 shadow-xl shadow-black/10 ring-1 ring-line backdrop-blur-xl",
+        "inline-flex items-center gap-1 rounded-md border border-line bg-surface p-1 shadow-lift",
         className,
       )}
     />

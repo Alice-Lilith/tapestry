@@ -6,11 +6,11 @@ export interface IconButtonProps extends Omit<ButtonProps, "aria-label"> {
   label: string;
 }
 
-const squares = { sm: "size-8", md: "size-10", lg: "size-12" };
+const squares = { sm: "size-9", md: "size-11", lg: "size-12" };
 
 export function IconButton({
   label,
-  variant = "glass",
+  variant = "quiet",
   size = "md",
   className,
   ...props

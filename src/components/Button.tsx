@@ -3,17 +3,18 @@ import type { ComponentProps } from "react";
 import { cn } from "../cn.ts";
 
 const variants = {
-  primary: "bg-accent text-on-accent shadow-lg shadow-accent/20 hover:brightness-110",
-  secondary: "bg-raised text-fg ring-1 ring-line hover:bg-fg/10",
-  glass: "bg-glass text-fg ring-1 ring-line backdrop-blur-xl hover:bg-fg/15",
-  ghost: "text-muted hover:bg-fg/8 hover:text-fg",
-  danger: "bg-danger text-white hover:brightness-110",
+  primary:
+    "border-transparent bg-accent text-on-accent hover:bg-[color-mix(in_oklab,var(--color-accent),white_8%)]",
+  secondary:
+    "border-line bg-raised text-fg hover:bg-[color-mix(in_oklab,var(--color-raised),var(--color-fg)_8%)]",
+  quiet: "border-transparent bg-transparent text-muted hover:bg-fg/8 hover:text-fg",
+  danger: "border-danger/40 bg-transparent text-danger hover:bg-danger/10",
 };
 
 const sizes = {
-  sm: "h-8 gap-1.5 px-3 text-xs [&_svg]:size-3.5",
-  md: "h-10 gap-2 px-4 text-sm [&_svg]:size-4",
-  lg: "h-12 gap-2.5 px-6 text-base [&_svg]:size-5",
+  sm: "h-9 gap-1.5 px-3 text-sm [&_svg]:size-4",
+  md: "h-11 gap-2 px-4 text-[0.95rem] [&_svg]:size-[1.1rem]",
+  lg: "h-12 gap-2.5 px-5 text-base [&_svg]:size-5",
 };
 
 export type ButtonVariant = keyof typeof variants;
@@ -26,7 +27,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
 }
 
 export function Button({
-  variant = "primary",
+  variant = "secondary",
   size = "md",
   asChild = false,
   className,
@@ -38,7 +39,7 @@ export function Button({
       {...(asChild ? {} : { type: "button" as const })}
       {...props}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap transition duration-200 ease-spring select-none active:scale-95 disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border font-semibold whitespace-nowrap transition duration-150 ease-out-soft select-none active:translate-y-px active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:transform-none [&_svg]:shrink-0",
         variants[variant],
         sizes[size],
         className,
