@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../cn.ts";
 import { Button } from "./Button.tsx";
+import { useOpenerFocus } from "./opener.ts";
 
 export interface SheetProps {
   title: ReactNode;
@@ -23,11 +24,13 @@ export function Sheet({
   closeLabel = "Close",
   className,
 }: SheetProps) {
+  const openerFocus = useOpenerFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40" />
         <Dialog.Content
+          {...openerFocus}
           className={cn(
             "fixed top-3 right-3 bottom-3 z-50 flex w-[min(360px,calc(100%-1.5rem))] animate-sheet-in flex-col gap-5 overflow-y-auto rounded-lg border border-line bg-surface p-5 text-fg shadow-sheet outline-none",
             className,

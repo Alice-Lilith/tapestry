@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
+import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { Popover } from "./Popover.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
@@ -93,6 +94,43 @@ describe("Sheet", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("Sheet and ConfirmDialog", () => {
+  it("return focus to the control that opened them", async () => {
+    function Example() {
+      const [sheet, setSheet] = useState(false);
+      const [confirm, setConfirm] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setSheet(true)}>Settings</Button>
+          <Button onClick={() => setConfirm(true)}>Delete</Button>
+          <Sheet title="Settings" open={sheet} onOpenChange={setSheet}>
+            <p>Body</p>
+          </Sheet>
+          <ConfirmDialog
+            open={confirm}
+            onOpenChange={setConfirm}
+            title="Delete it?"
+            description="It can't be recovered."
+            confirmLabel="Delete it"
+            onConfirm={() => undefined}
+          />
+        </>
+      );
+    }
+    render(<Example />);
+    const settings = screen.getByRole("button", { name: "Settings" });
+    await userEvent.click(settings);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(settings).toHaveFocus();
+
+    const remove = screen.getByRole("button", { name: "Delete" });
+    await userEvent.click(remove);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(remove).toHaveFocus();
   });
 });
 
