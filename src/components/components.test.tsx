@@ -1,8 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
+import { Popover } from "./Popover.tsx";
+import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
 import { Sheet } from "./Sheet.tsx";
 import { ThemeSwitch } from "./Theme.tsx";
@@ -89,5 +92,88 @@ describe("Sheet", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("Popover", () => {
+  it("opens from its trigger and returns focus to it on Escape", async () => {
+    render(
+      <Popover trigger="喫茶店" triggerLabel="喫茶店, café">
+        <p>café</p>
+      </Popover>,
+    );
+    const trigger = screen.getByRole("button", { name: "喫茶店, café" });
+    await userEvent.click(trigger);
+    expect(screen.getByText("café")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByText("café")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+});
+
+describe("NavItem", () => {
+  function Link({ children, ...props }: ComponentProps<"a">) {
+    return <a {...props}>{children}</a>;
+  }
+
+  it("renders its link with the icon and label and marks only the current page", () => {
+    render(
+      <AppShell
+        label="Sections"
+        brand="App"
+        nav={
+          <>
+            <NavItem icon="今" label="Today" current>
+              <Link href="/today" />
+            </NavItem>
+            <NavItem icon="書" label="Write">
+              <Link href="/write" />
+            </NavItem>
+          </>
+        }
+      >
+        <p>Body</p>
+      </AppShell>,
+    );
+    const today = screen.getByRole("link", { name: "Today" });
+    expect(today).toHaveAttribute("href", "/today");
+    expect(today).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Write" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("SketchPad", () => {
+  it("keeps every point of a stroke drawn faster than the screen updates", () => {
+    const strokes: SketchStroke[][] = [];
+    function Example() {
+      const [value, setValue] = useState<SketchStroke[]>([]);
+      return (
+        <SketchPad
+          label="Trace"
+          strokes={value}
+          onStrokesChange={(next) => {
+            strokes.push(next);
+            setValue(next);
+          }}
+        />
+      );
+    }
+    render(<Example />);
+    const pad = screen.getByRole("img", { name: "Trace" });
+    pad.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 200 });
+    pad.setPointerCapture = () => {};
+    act(() => {
+      fireEvent.pointerDown(pad, { clientX: 20, clientY: 40 });
+      fireEvent.pointerMove(pad, { clientX: 100, clientY: 100 });
+      fireEvent.pointerMove(pad, { clientX: 180, clientY: 160 });
+      fireEvent.pointerUp(pad);
+    });
+    expect(strokes.at(-1)).toEqual([
+      [
+        [10, 20],
+        [50, 50],
+        [90, 80],
+      ],
+    ]);
   });
 });

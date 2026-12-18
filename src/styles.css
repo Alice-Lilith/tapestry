@@ -39,6 +39,7 @@
   --color-accent-ink: light-dark(#3a5a8c, #7088ad);
   --color-on-accent: #fff8f0;
   --color-danger: light-dark(#b3261e, #ef6a5e);
+  --color-success: light-dark(#3d5a24, #9cbc72);
   --color-scrim: rgb(8 7 6 / 0.55);
   --color-paper: #e6dfd1;
   --color-paper-shade: #a59d8f;

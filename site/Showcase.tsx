@@ -12,6 +12,7 @@ import {
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   Alert,
+  AppShell,
   Button,
   ConfirmDialog,
   DropZone,
@@ -20,12 +21,15 @@ import {
   Halftone,
   IconButton,
   Menu,
+  NavItem,
   PageHeader,
+  Popover,
   Progress,
   SearchField,
   SegmentedControl,
   Sheet,
   SheetSection,
+  SketchPad,
   Skeleton,
   Slider,
   StepMeter,
@@ -33,6 +37,7 @@ import {
   Tabs,
   TapZones,
   ThemeSwitch,
+  type SketchStroke,
 } from "../src/index.ts";
 
 const apps = [
@@ -129,6 +134,8 @@ export function Showcase() {
   const [removed, setRemoved] = useState(false);
   const [tapped, setTapped] = useState("Tap the left, middle, or right of this panel");
   const [dropped, setDropped] = useState<string[]>([]);
+  const [sketch, setSketch] = useState<SketchStroke[]>([]);
+  const [section, setSection] = useState("today");
 
   return (
     <DropZone
@@ -321,6 +328,59 @@ export function Showcase() {
               action={<Button variant="primary">Add files</Button>}
             />
           </Card>
+        </Section>
+
+        <Section
+          title="Notes, drawing, and app navigation"
+          note="A popover opens from any inline word or value. The sketch pad records strokes from a mouse, finger, or pencil over whatever guide sits behind it. The app shell puts navigation in a side rail on wide screens and a bottom bar on phones."
+        >
+          <div className="grid gap-4 md:grid-cols-[1fr_1.2fr]">
+            <Card>
+              <p className="leading-loose">
+                Tap{" "}
+                <Popover
+                  trigger="this word"
+                  triggerClassName="underline decoration-accent decoration-2 underline-offset-4"
+                >
+                  <p className="font-display text-display-sm">A popover</p>
+                  <p className="text-sm text-muted">It closes on Escape or a click outside.</p>
+                </Popover>{" "}
+                to open a note beside it.
+              </p>
+              <div className="max-w-64">
+                <SketchPad label="Sketch pad" strokes={sketch} onStrokesChange={setSketch}>
+                  <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-line" />
+                  <span className="absolute inset-y-0 left-1/2 border-l border-dashed border-line" />
+                </SketchPad>
+              </div>
+              <Button
+                size="sm"
+                variant="quiet"
+                className="self-start"
+                onClick={() => setSketch([])}
+              >
+                Clear sketch
+              </Button>
+            </Card>
+            <div className="h-80 overflow-hidden rounded-lg border border-line [transform:translateZ(0)]">
+              <AppShell
+                label="Sections"
+                brand={<span className="font-display text-display-sm">App</span>}
+                nav={["today", "notes", "settings"].map((item, index) => (
+                  <NavItem
+                    key={item}
+                    icon={["今", "記", "設"][index]}
+                    label={item[0]!.toUpperCase() + item.slice(1)}
+                    current={section === item}
+                  >
+                    <button type="button" aria-label={item} onClick={() => setSection(item)} />
+                  </NavItem>
+                ))}
+              >
+                <p className="p-6 text-muted">Showing {section}.</p>
+              </AppShell>
+            </div>
+          </div>
         </Section>
 
         <Section
