@@ -38,7 +38,7 @@ export function Tabs<T extends string>({
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <Primitive.List
           aria-label={label}
-          className="relative flex min-w-0 flex-1 gap-5 overflow-x-auto border-b border-line [scrollbar-width:none] sm:gap-6"
+          className="relative flex min-w-0 flex-1 basis-[min(100%,26rem)] gap-5 overflow-x-auto border-b border-line [scrollbar-width:none] sm:gap-6"
         >
           {items.map((item) => (
             <Primitive.Trigger
