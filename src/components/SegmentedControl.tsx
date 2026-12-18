@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string>({
             value={option.value}
             aria-label={iconOnly ? option.label : undefined}
             className={cn(
-              "relative flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] text-sm font-semibold transition-colors duration-150 [&_svg]:size-4",
+              "relative flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] text-sm font-semibold transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-0.5 [&_svg]:size-4",
               selected ? "bg-raised text-fg" : "text-muted hover:text-fg",
               iconOnly ? "w-10" : "px-3.5",
               stretch && "flex-1",
