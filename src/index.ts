@@ -11,6 +11,7 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from "./components/Button.tsx";
+export { ChoiceList, type Choice, type ChoiceListProps } from "./components/ChoiceList.tsx";
 export { CodeBlock, type CodeBlockProps } from "./components/CodeBlock.tsx";
 export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDialog.tsx";
 export { DropZone, type DropZoneProps } from "./components/DropZone.tsx";

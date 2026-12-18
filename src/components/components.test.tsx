@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
+import { ChoiceList } from "./ChoiceList.tsx";
 import { CodeBlock } from "./CodeBlock.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { Menu } from "./Menu.tsx";
@@ -46,6 +47,29 @@ describe("CodeBlock", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
     expect(writeText.mock.calls).toEqual([["make install\nmake dev"]]);
+  });
+});
+
+describe("ChoiceList", () => {
+  it("names each choice by its title and description and reports the one chosen", async () => {
+    const onChoose = vi.fn();
+    render(
+      <ChoiceList
+        label="Where to keep it"
+        choices={[
+          { value: "cloud", title: "Cloud", description: "Kept online" },
+          { value: "disk", title: "This computer" },
+        ]}
+        onChoose={onChoose}
+      />,
+    );
+    expect(screen.getByRole("list", { name: "Where to keep it" })).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Cloud", description: "Kept online" }),
+    );
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    expect(onChoose.mock.calls).toEqual([["cloud"], ["disk"]]);
   });
 });
 

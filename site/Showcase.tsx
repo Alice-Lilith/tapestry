@@ -1,6 +1,8 @@
 import {
+  CalendarDays,
   Columns2,
   Ellipsis,
+  NotebookPen,
   Plus,
   Rows3,
   Settings2,
@@ -8,12 +10,14 @@ import {
   Trash2,
   TriangleAlert,
   Upload,
+  Wallet,
 } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   Alert,
   AppShell,
   Button,
+  ChoiceList,
   CodeBlock,
   ConfirmDialog,
   DropZone,
@@ -30,8 +34,9 @@ import {
   SegmentedControl,
   Sheet,
   SheetSection,
-  SketchPad,
   Skeleton,
+  SketchPad,
+  type SketchStroke,
   Slider,
   StepMeter,
   Switch,
@@ -39,7 +44,6 @@ import {
   TapZones,
   TextField,
   ThemeSwitch,
-  type SketchStroke,
 } from "../src/index.ts";
 
 const apps = [
@@ -140,6 +144,7 @@ export function Showcase() {
   const [dropped, setDropped] = useState<string[]>([]);
   const [sketch, setSketch] = useState<SketchStroke[]>([]);
   const [section, setSection] = useState("today");
+  const [chosen, setChosen] = useState<string>();
 
   return (
     <DropZone
@@ -318,6 +323,34 @@ export function Showcase() {
               Removed the example item. Restore it from the menu.
             </Alert>
           )}
+        </Section>
+
+        <Section
+          title="A choice list leads to the next step"
+          note="Use it when picking one thing opens what comes next. For a setting that stays on the same screen, use a segmented control."
+        >
+          <div className="max-w-md">
+            <ChoiceList
+              label="What to plan"
+              onChoose={setChosen}
+              choices={[
+                {
+                  value: "A week of dinners",
+                  title: "A week of dinners",
+                  description: "Seven recipes and one shopping list.",
+                  icon: <NotebookPen />,
+                },
+                {
+                  value: "A trip",
+                  title: "A trip",
+                  description: "Days, places, and who is coming.",
+                  icon: <CalendarDays />,
+                },
+                { value: "A budget", title: "A budget", icon: <Wallet /> },
+              ]}
+            />
+            {chosen && <p className="mt-3 text-sm text-muted">Chose: {chosen}</p>}
+          </div>
         </Section>
 
         <Section title="Feedback and empty states">
