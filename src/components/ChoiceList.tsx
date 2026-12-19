@@ -24,7 +24,7 @@ export function ChoiceList<T extends string = string>({
 }: ChoiceListProps<T>) {
   const id = useId();
   return (
-    <ul aria-label={label} className={cn("divide-y divide-line border-y border-line", className)}>
+    <ul aria-label={label} className={cn("flex flex-col gap-2", className)}>
       {choices.map((choice) => (
         <li key={choice.value}>
           <button
@@ -32,12 +32,12 @@ export function ChoiceList<T extends string = string>({
             aria-labelledby={`${id}-${choice.value}-title`}
             aria-describedby={choice.description ? `${id}-${choice.value}-about` : undefined}
             onClick={() => onChoose(choice.value)}
-            className="group flex min-h-16 w-full cursor-pointer items-center gap-3.5 rounded-sm px-2 py-3 text-left transition-colors duration-150 ease-out-soft hover:bg-fg/6 active:bg-fg/10"
+            className="group flex min-h-18 w-full cursor-pointer items-center gap-4 rounded-md border border-line px-4 py-3.5 text-left transition duration-150 ease-out-soft hover:border-fg/30 hover:bg-raised/60 active:translate-y-px"
           >
             {choice.icon && (
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center text-fg [&_svg]:size-6"
+                className="grid size-9 shrink-0 place-items-center text-fg [&_svg]:size-7"
               >
                 {choice.icon}
               </span>
