@@ -7,11 +7,14 @@ import { Button } from "./Button.tsx";
 import { ChoiceList } from "./ChoiceList.tsx";
 import { CodeBlock } from "./CodeBlock.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { Dialog } from "./Dialog.tsx";
 import { Menu } from "./Menu.tsx";
 import { Popover } from "./Popover.tsx";
+import { RadioCards } from "./RadioCards.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
 import { Sheet } from "./Sheet.tsx";
+import { Slider } from "./Slider.tsx";
 import { TextField } from "./TextField.tsx";
 import { ThemeSwitch } from "./Theme.tsx";
 
@@ -70,6 +73,89 @@ describe("ChoiceList", () => {
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
     expect(onChoose.mock.calls).toEqual([["cloud"], ["disk"]]);
+  });
+});
+
+describe("RadioCards", () => {
+  it("reports the card chosen and shows only that card's detail", async () => {
+    function Example() {
+      const [value, setValue] = useState<"all" | "some">("all");
+      return (
+        <RadioCards
+          label="What to keep"
+          value={value}
+          onValueChange={setValue}
+          options={[
+            { value: "all", title: "Everything", description: "Keeps it all" },
+            { value: "some", title: "Some", detail: <p>How much</p> },
+          ]}
+        />
+      );
+    }
+    render(<Example />);
+    expect(screen.getByRole("radiogroup", { name: "What to keep" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "Everything", description: "Keeps it all" }),
+    ).toBeChecked();
+    expect(screen.queryByText("How much")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Some" }));
+    expect(screen.getByRole("radio", { name: "Some" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Everything" })).not.toBeChecked();
+    expect(screen.getByText("How much")).toBeInTheDocument();
+  });
+});
+
+describe("Slider", () => {
+  it("shows its label and value, and reads the value to assistive tech", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    render(
+      <Slider label="Space" min={1} max={10} value={5} valueText="5 GB" onValueChange={vi.fn()} />,
+    );
+    const slider = screen.getByRole("slider", { name: "Space" });
+    expect(slider).toHaveAttribute("aria-valuetext", "5 GB");
+    expect(screen.getByText("5 GB")).toBeVisible();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("Dialog", () => {
+  it("goes back a step, closes on Escape, and returns focus to its opener", async () => {
+    const onBack = vi.fn();
+    function Example() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Set up</Button>
+          <Dialog
+            title="Second step"
+            description="Almost there"
+            open={open}
+            onOpenChange={setOpen}
+            backLabel="Back to the first step"
+            onBack={onBack}
+          >
+            <p>Body</p>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Example />);
+    await userEvent.click(screen.getByRole("button", { name: "Set up" }));
+    expect(
+      screen.getByRole("dialog", { name: "Second step", description: "Almost there" }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back to the first step" }));
+    expect(onBack).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Set up" })).toHaveFocus();
   });
 });
 

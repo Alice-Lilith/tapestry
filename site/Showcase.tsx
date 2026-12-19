@@ -20,6 +20,7 @@ import {
   ChoiceList,
   CodeBlock,
   ConfirmDialog,
+  Dialog,
   DropZone,
   EmptyState,
   Filmstrip,
@@ -30,6 +31,7 @@ import {
   PageHeader,
   Popover,
   Progress,
+  RadioCards,
   SearchField,
   SegmentedControl,
   Sheet,
@@ -145,6 +147,10 @@ export function Showcase() {
   const [sketch, setSketch] = useState<SketchStroke[]>([]);
   const [section, setSection] = useState("today");
   const [chosen, setChosen] = useState<string>();
+  const [dialog, setDialog] = useState(false);
+  const [dialogStep, setDialogStep] = useState(0);
+  const [pace, setPace] = useState<"daily" | "weekly" | "never">("weekly");
+  const [reminders, setReminders] = useState(3);
 
   return (
     <DropZone
@@ -294,10 +300,13 @@ export function Showcase() {
               onValueChange={setQuery}
             />
             <Switch label="Show wide pages on their own" checked={wide} onCheckedChange={setWide} />
-            <div>
-              <Slider label="Page" value={slider} max={11} onValueChange={setSlider} />
-              <p className="text-sm text-muted tabular-nums">Page {slider + 1} of 12</p>
-            </div>
+            <Slider
+              label="Page"
+              value={slider}
+              max={11}
+              valueText={`${slider + 1} of 12`}
+              onValueChange={setSlider}
+            />
             <TextField
               label="Bucket"
               placeholder="library"
@@ -351,6 +360,95 @@ export function Showcase() {
             />
             {chosen && <p className="mt-3 text-sm text-muted">Chose: {chosen}</p>}
           </div>
+        </Section>
+
+        <Section
+          title="Radio cards hold a setting that needs a sentence"
+          note="Use them when each option needs explaining. The chosen card can open a detail of its own, such as a slider. For short labels that explain themselves, use a segmented control."
+        >
+          <div className="max-w-md">
+            <RadioCards
+              label="How often to remind"
+              value={pace}
+              onValueChange={setPace}
+              options={[
+                {
+                  value: "daily",
+                  title: "Every day",
+                  description: "One reminder each morning.",
+                },
+                {
+                  value: "weekly",
+                  title: "Once a week",
+                  description: "A summary on Monday, with what is left from last week.",
+                  detail: (
+                    <Slider
+                      label="Items in the summary"
+                      min={1}
+                      max={10}
+                      value={reminders}
+                      valueText={`${reminders}`}
+                      onValueChange={setReminders}
+                    />
+                  ),
+                },
+                { value: "never", title: "Never" },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="A dialog walks through a few steps"
+          note="Use it for a task with a start and an end, such as setting something up. It can show a back button between steps. For settings that stay open beside the page, use a sheet."
+        >
+          <Button
+            onClick={() => {
+              setDialogStep(0);
+              setDialog(true);
+            }}
+          >
+            Open the dialog
+          </Button>
+          <Dialog
+            open={dialog}
+            onOpenChange={setDialog}
+            title={dialogStep === 0 ? "Plan something" : chosen}
+            description={
+              dialogStep === 0
+                ? "Pick what to plan. You can change it later."
+                : "This is the second step. The arrow goes back to the first."
+            }
+            onBack={dialogStep === 1 ? () => setDialogStep(0) : undefined}
+          >
+            {dialogStep === 0 ? (
+              <ChoiceList
+                label="What to plan"
+                onChoose={(value) => {
+                  setChosen(value);
+                  setDialogStep(1);
+                }}
+                choices={[
+                  {
+                    value: "A week of dinners",
+                    title: "A week of dinners",
+                    description: "Seven recipes and one shopping list.",
+                    icon: <NotebookPen />,
+                  },
+                  {
+                    value: "A trip",
+                    title: "A trip",
+                    description: "Days, places, and who is coming.",
+                    icon: <CalendarDays />,
+                  },
+                ]}
+              />
+            ) : (
+              <Button variant="primary" onClick={() => setDialog(false)}>
+                Done
+              </Button>
+            )}
+          </Dialog>
         </Section>
 
         <Section title="Feedback and empty states">

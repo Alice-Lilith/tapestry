@@ -14,6 +14,7 @@ export {
 export { ChoiceList, type Choice, type ChoiceListProps } from "./components/ChoiceList.tsx";
 export { CodeBlock, type CodeBlockProps } from "./components/CodeBlock.tsx";
 export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDialog.tsx";
+export { Dialog, type DialogProps } from "./components/Dialog.tsx";
 export { DropZone, type DropZoneProps } from "./components/DropZone.tsx";
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState.tsx";
 export { Alert, Skeleton, type AlertProps } from "./components/Feedback.tsx";
@@ -24,6 +25,7 @@ export { Menu, type MenuItem, type MenuProps } from "./components/Menu.tsx";
 export { PageHeader, type PageHeaderProps } from "./components/PageHeader.tsx";
 export { Popover, type PopoverProps } from "./components/Popover.tsx";
 export { Progress, type ProgressProps } from "./components/Progress.tsx";
+export { RadioCards, type RadioCard, type RadioCardsProps } from "./components/RadioCards.tsx";
 export { SearchField, type SearchFieldProps } from "./components/SearchField.tsx";
 export {
   SegmentedControl,
