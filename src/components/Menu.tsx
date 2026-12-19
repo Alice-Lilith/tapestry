@@ -30,7 +30,7 @@ export function Menu({ trigger, items, align = "end" }: MenuProps) {
               key={item.label}
               onSelect={item.onSelect}
               className={cn(
-                "flex min-h-10 cursor-pointer items-center gap-2.5 rounded-sm px-3 text-sm font-semibold outline-none data-[highlighted]:bg-raised [&_svg]:size-4",
+                "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-3 text-sm font-semibold outline-none data-[highlighted]:bg-raised [&_svg]:size-4",
                 item.tone === "danger" ? "text-danger" : "text-fg",
               )}
             >
