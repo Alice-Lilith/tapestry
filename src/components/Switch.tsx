@@ -20,7 +20,7 @@ export function Switch({ label, checked, onCheckedChange, className }: SwitchPro
         id={id}
         checked={checked}
         onCheckedChange={onCheckedChange}
-        className="relative h-6 w-[2.6rem] shrink-0 cursor-pointer rounded-full border before:absolute before:-inset-2.5 border-line bg-raised transition-colors duration-200 data-[state=checked]:border-transparent data-[state=checked]:bg-accent"
+        className="relative h-6 w-[2.6rem] shrink-0 cursor-pointer rounded-full border before:absolute before:-inset-3 border-line bg-raised transition-colors duration-200 data-[state=checked]:border-transparent data-[state=checked]:bg-accent"
       >
         <Primitive.Thumb className="block size-[1.1rem] translate-x-[2px] rounded-full bg-muted transition-transform duration-200 ease-out-soft data-[state=checked]:translate-x-[1.2rem] data-[state=checked]:bg-on-accent" />
       </Primitive.Root>
