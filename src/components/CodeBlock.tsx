@@ -35,7 +35,12 @@ export function CodeBlock({
       <pre className="overflow-x-auto p-4 pr-28 font-mono text-sm leading-relaxed">
         <code>{code}</code>
       </pre>
-      <Button variant="quiet" size="sm" onClick={copy} className="absolute top-2 right-2 bg-raised">
+      <Button
+        variant="quiet"
+        size="sm"
+        onClick={copy}
+        className="absolute top-2 right-2 bg-raised before:absolute before:-inset-1"
+      >
         {copied ? <Check /> : <Copy />}
         {copied ? copiedLabel : label}
       </Button>
