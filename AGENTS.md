@@ -18,6 +18,7 @@ The shared design system for Lilith's apps: reader, recipes, a calendar, budgeti
 - Build interactive pieces on Radix primitives (`radix-ui`) for keyboard and screen reader support, and animate with `motion`.
 - `react`, `react-dom`, `motion`, and `tailwindcss` are peer dependencies, so apps never load two copies.
 - Add every new component to the showcase, in both light and dark.
+- Every third-party package and font in `package.json` has a row in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) with its license and any terms worth knowing. Add, change, or remove the row in the same commit as the dependency.
 - Changing a token or a component's props changes every app. Mark it as breaking (`!`) in the commit and update the apps that use it.
 
 ## What belongs here
