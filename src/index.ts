@@ -22,6 +22,7 @@ export { Filmstrip, type FilmstripItem, type FilmstripProps } from "./components
 export { Halftone, type HalftoneProps } from "./components/Halftone.tsx";
 export { IconButton, type IconButtonProps } from "./components/IconButton.tsx";
 export { Menu, type MenuItem, type MenuProps } from "./components/Menu.tsx";
+export { NavList, type NavListItem, type NavListProps } from "./components/NavList.tsx";
 export { PageHeader, type PageHeaderProps } from "./components/PageHeader.tsx";
 export { Popover, type PopoverProps } from "./components/Popover.tsx";
 export { Progress, type ProgressProps } from "./components/Progress.tsx";
@@ -32,6 +33,11 @@ export {
   type SegmentedControlProps,
   type SegmentedOption,
 } from "./components/SegmentedControl.tsx";
+export {
+  SegmentedProgress,
+  type ProgressSegment,
+  type SegmentedProgressProps,
+} from "./components/SegmentedProgress.tsx";
 export { Sheet, SheetSection, type SheetProps } from "./components/Sheet.tsx";
 export { SketchPad, type SketchPadProps, type SketchStroke } from "./components/SketchPad.tsx";
 export { Slider, type SliderProps } from "./components/Slider.tsx";

@@ -9,10 +9,12 @@ import { CodeBlock } from "./CodeBlock.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { Menu } from "./Menu.tsx";
+import { NavList } from "./NavList.tsx";
 import { Popover } from "./Popover.tsx";
 import { RadioCards } from "./RadioCards.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
+import { SegmentedProgress } from "./SegmentedProgress.tsx";
 import { Sheet } from "./Sheet.tsx";
 import { Slider } from "./Slider.tsx";
 import { TextField } from "./TextField.tsx";
@@ -391,5 +393,49 @@ describe("TextField", () => {
     expect(input).toHaveValue("Shelf");
     expect(input).toBeInvalid();
     expect(input).toHaveAccessibleDescription("No capitals.");
+  });
+});
+
+describe("SegmentedProgress", () => {
+  it("marks the segment the value falls in and reports the segment chosen", () => {
+    const onSelect = vi.fn();
+    render(
+      <SegmentedProgress
+        label="Chapters"
+        value={0.5}
+        onSelect={onSelect}
+        segments={[
+          { key: "a", label: "One", weight: 1 },
+          { key: "b", label: "Two", weight: 3 },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Two" })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("button", { name: "One" })).not.toHaveAttribute("aria-current");
+    fireEvent.click(screen.getByRole("button", { name: "One" }));
+    expect(onSelect.mock.calls).toEqual([[0]]);
+  });
+});
+
+describe("NavList", () => {
+  it("marks the current item and reports the item chosen", () => {
+    const onSelect = vi.fn();
+    render(
+      <NavList
+        label="Contents"
+        current="b"
+        onSelect={onSelect}
+        items={[
+          { key: "a", label: "Prep" },
+          { key: "b", label: "Bake" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Bake" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Prep" }));
+    expect(onSelect.mock.calls).toEqual([["a"]]);
   });
 });

@@ -28,12 +28,14 @@ import {
   IconButton,
   Menu,
   NavItem,
+  NavList,
   PageHeader,
   Popover,
   Progress,
   RadioCards,
   SearchField,
   SegmentedControl,
+  SegmentedProgress,
   Sheet,
   SheetSection,
   Skeleton,
@@ -129,7 +131,16 @@ function Card({ children, className = "" }: { children: ReactNode; className?: s
   );
 }
 
+const sections = [
+  { key: "prep", label: "Prep", weight: 4 },
+  { key: "dough", label: "Dough", weight: 7 },
+  { key: "rest", label: "Rest", weight: 2 },
+  { key: "bake", label: "Bake", weight: 5 },
+  { key: "serve", label: "Serve", weight: 2 },
+];
+
 export function Showcase() {
+  const [reading, setReading] = useState(0.3);
   const [tab, setTab] = useState<"overview" | "details" | "history">("overview");
   const [range, setRange] = useState<"day" | "week" | "month">("week");
   const [layout, setLayout] = useState<"single" | "spread" | "scroll">("single");
@@ -227,6 +238,46 @@ export function Showcase() {
                 }))}
               />
               <p className="text-sm text-muted tabular-nums">Step {frame + 1} of 8</p>
+            </Card>
+            <Card>
+              <SegmentedProgress
+                label="Chapters"
+                valueText={`${Math.round(reading * 100)}%`}
+                value={reading}
+                onSelect={(index) =>
+                  setReading(
+                    sections.slice(0, index).reduce((sum, part) => sum + part.weight, 0) / 20,
+                  )
+                }
+                segments={sections}
+              />
+              <p className="text-sm text-muted tabular-nums">{Math.round(reading * 100)}% read</p>
+              <NavList
+                label="Sections"
+                current={
+                  sections.find(
+                    (_, index) =>
+                      sections.slice(0, index + 1).reduce((sum, part) => sum + part.weight, 0) /
+                        20 >
+                      reading,
+                  )?.key
+                }
+                onSelect={(key) =>
+                  setReading(
+                    sections
+                      .slice(
+                        0,
+                        sections.findIndex((part) => part.key === key),
+                      )
+                      .reduce((sum, part) => sum + part.weight, 0) / 20,
+                  )
+                }
+                items={sections.map((part) => ({
+                  key: part.key,
+                  label: part.label,
+                  detail: `${part.weight} min`,
+                }))}
+              />
             </Card>
             <Card className="overflow-hidden px-0">
               <Filmstrip
