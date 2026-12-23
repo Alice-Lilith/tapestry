@@ -245,10 +245,18 @@ export function Showcase() {
 
         <Section
           title="Type: a bookish display face over a quiet interface face"
-          note="Fraunces sets titles and Instrument Sans the interface. Japanese text falls through to Shippori Mincho and Zen Kaku Gothic, and simplified Chinese to Noto Serif and Sans SC, loaded only when a page uses them."
+          note="Fraunces sets titles and Instrument Sans the interface. Japanese text falls through to Shippori Mincho and Zen Kaku Gothic, simplified Chinese to Noto Serif and Sans SC, and traditional Chinese to Noto Serif and Sans TC, loaded only when a page uses them. Mark Chinese text with its lang so it never takes the Japanese faces."
         >
           <p className="font-display text-display-xl">Fraunces for titles</p>
-          <p className="mt-4 font-display text-display-lg">北斎漫画 初編 · 小尼莫梦乡历险记</p>
+          <p lang="ja" className="mt-4 font-display text-display-lg">
+            北斎漫画 初編
+          </p>
+          <p lang="zh-Hans" className="mt-2 font-display text-display-lg">
+            小尼莫梦乡历险记
+          </p>
+          <p lang="zh-Hant" className="mt-2 font-display text-display-lg">
+            狂人日記 · 吶喊
+          </p>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">
             Instrument Sans carries the interface, with Zen Kaku Gothic for 日本語のラベル. It stays
             clear at small sizes and fits long titles.

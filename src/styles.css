@@ -7,6 +7,8 @@
 @import "@fontsource/zen-kaku-gothic-new/700.css";
 @import "@fontsource-variable/noto-serif-sc";
 @import "@fontsource-variable/noto-sans-sc";
+@import "@fontsource-variable/noto-serif-tc";
+@import "@fontsource-variable/noto-sans-tc";
 @import "tailwindcss";
 @source "./";
 
@@ -118,6 +120,30 @@
 @layer base {
   :root {
     color-scheme: light dark;
+  }
+
+  :lang(zh) {
+    --font-display:
+      "Fraunces Variable", "Noto Serif SC Variable", "Shippori Mincho B1", ui-serif, Georgia, serif;
+    --font-sans:
+      "Instrument Sans Variable", "Noto Sans SC Variable", "Zen Kaku Gothic New", ui-sans-serif,
+      system-ui, sans-serif;
+  }
+
+  :lang(zh-Hant),
+  :lang(zh-TW),
+  :lang(zh-HK),
+  :lang(zh-MO) {
+    --font-display:
+      "Fraunces Variable", "Noto Serif TC Variable", "Noto Serif SC Variable", ui-serif, Georgia,
+      serif;
+    --font-sans:
+      "Instrument Sans Variable", "Noto Sans TC Variable", "Noto Sans SC Variable", ui-sans-serif,
+      system-ui, sans-serif;
+  }
+
+  [lang]:lang(zh) {
+    font-family: var(--font-sans);
   }
 
   [data-theme="light"] {
