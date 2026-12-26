@@ -1,13 +1,14 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell, NavItem } from "./AppShell.tsx";
 import { Button } from "./Button.tsx";
 import { ChoiceList } from "./ChoiceList.tsx";
 import { CodeBlock } from "./CodeBlock.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { Dialog } from "./Dialog.tsx";
+import { FilterChips } from "./FilterChips.tsx";
 import { Menu } from "./Menu.tsx";
 import { NavList } from "./NavList.tsx";
 import { Popover } from "./Popover.tsx";
@@ -15,8 +16,10 @@ import { RadioCards } from "./RadioCards.tsx";
 import { SketchPad, type SketchStroke } from "./SketchPad.tsx";
 import { SegmentedControl } from "./SegmentedControl.tsx";
 import { SegmentedProgress } from "./SegmentedProgress.tsx";
+import { SelectableList, type SelectableItem } from "./SelectableList.tsx";
 import { Sheet } from "./Sheet.tsx";
 import { Slider } from "./Slider.tsx";
+import { ProgressButton, TaskList } from "./TaskList.tsx";
 import { TextField } from "./TextField.tsx";
 import { ThemeSwitch } from "./Theme.tsx";
 
@@ -437,5 +440,137 @@ describe("NavList", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Prep" }));
     expect(onSelect.mock.calls).toEqual([["a"]]);
+  });
+});
+
+describe("FilterChips", () => {
+  afterEach(cleanup);
+
+  function Chips({ single }: { single?: boolean }) {
+    const [value, setValue] = useState<string[]>(["all"]);
+    return (
+      <>
+        <FilterChips
+          label="Kinds"
+          single={single}
+          value={value}
+          onValueChange={setValue}
+          chips={[
+            { value: "all", label: "All" },
+            { value: "manga", label: "Manga" },
+            { value: "manhwa", label: "Manhwa" },
+          ]}
+        />
+        <output aria-label="Chosen">{value.join(",")}</output>
+      </>
+    );
+  }
+
+  it("keeps one chip chosen in single mode, even when the chosen one is pressed again", async () => {
+    render(<Chips single />);
+    await userEvent.click(screen.getByRole("radio", { name: "Manhwa" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Manhwa" }));
+    expect(screen.getByRole("status", { name: "Chosen" })).toHaveTextContent("manhwa");
+  });
+
+  it("toggles chips independently in multiple mode", async () => {
+    render(<Chips />);
+    await userEvent.click(screen.getByRole("button", { name: "Manga" }));
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.getByRole("status", { name: "Chosen" })).toHaveTextContent(/^manga$/);
+  });
+});
+
+describe("SelectableList", () => {
+  afterEach(cleanup);
+
+  const items: SelectableItem[] = [
+    { id: "c1", title: "Chapter 1" },
+    { id: "c2", title: "Chapter 2" },
+    { id: "c3", title: "Chapter 3", disabled: true },
+    { id: "c4", title: "Chapter 4" },
+    { id: "c5", title: "Chapter 5" },
+  ];
+
+  function List() {
+    const [selected, setSelected] = useState<string[]>([]);
+    return (
+      <>
+        <SelectableList
+          label="Chapters"
+          items={items}
+          selected={selected}
+          onSelectedChange={setSelected}
+        />
+        <output aria-label="Chosen">{selected.join(",")}</output>
+      </>
+    );
+  }
+
+  it("selects a range with shift and skips rows that can't be picked", async () => {
+    const user = userEvent.setup();
+    render(<List />);
+    await user.click(screen.getByRole("checkbox", { name: "Chapter 4" }));
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("checkbox", { name: "Chapter 1" }));
+    await user.keyboard("{/Shift}");
+    expect(screen.getByRole("status", { name: "Chosen" })).toHaveTextContent(/^c1,c2,c4$/);
+  });
+
+  it("selects every open row, then none", async () => {
+    render(<List />);
+    await userEvent.click(screen.getByRole("button", { name: "Select all" }));
+    expect(screen.getByRole("status", { name: "Chosen" })).toHaveTextContent(/^c1,c2,c4,c5$/);
+    await userEvent.click(screen.getByRole("button", { name: "Select none" }));
+    expect(screen.getByRole("status", { name: "Chosen" })).toHaveTextContent(/^$/);
+  });
+});
+
+describe("TaskList", () => {
+  afterEach(cleanup);
+
+  it("offers cancel while a task waits or runs and retry once it fails", async () => {
+    const onCancel = vi.fn();
+    const onRetry = vi.fn();
+    render(
+      <TaskList
+        label="Downloads"
+        onCancel={onCancel}
+        onRetry={onRetry}
+        tasks={[
+          { id: "a", title: "Dracula", state: "running", progress: 40 },
+          {
+            id: "b",
+            title: "Middlemarch",
+            state: "failed",
+            problem: "The source isn't answering.",
+          },
+          { id: "c", title: "Walden", state: "done" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("progressbar", { name: "Dracula: 40%" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("The source isn't answering.");
+    expect(screen.queryByRole("button", { name: "Cancel Walden" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry Dracula" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel Dracula" }));
+    await userEvent.click(screen.getByRole("button", { name: "Retry Middlemarch" }));
+    expect(onCancel).toHaveBeenCalledWith("a");
+    expect(onRetry).toHaveBeenCalledWith("b");
+  });
+
+  it("can't be pressed again while its task runs, and can once it's done", () => {
+    const { rerender } = render(
+      <ProgressButton state="running" progress={62.4} working="Adding" done="Read">
+        Add to library
+      </ProgressButton>,
+    );
+    expect(screen.getByRole("button", { name: "Adding 62%" })).toBeDisabled();
+    rerender(
+      <ProgressButton state="done" working="Adding" done="Read">
+        Add to library
+      </ProgressButton>,
+    );
+    expect(screen.getByRole("button", { name: "Read" })).toBeEnabled();
   });
 });

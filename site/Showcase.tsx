@@ -17,17 +17,23 @@ import {
   Alert,
   AppShell,
   Button,
+  CardGrid,
   ChoiceList,
   CodeBlock,
   ConfirmDialog,
   Dialog,
   DropZone,
   EmptyState,
+  FilterChips,
   Filmstrip,
   Halftone,
   IconButton,
   Menu,
   NavItem,
+  ProgressButton,
+  SelectableList,
+  TaskList,
+  type Task,
   NavList,
   PageHeader,
   Popover,
@@ -138,6 +144,162 @@ const sections = [
   { key: "bake", label: "Bake", weight: 5 },
   { key: "serve", label: "Serve", weight: 2 },
 ];
+
+const recipes = [
+  {
+    id: "shakshuka",
+    title: "Shakshuka",
+    by: "Breakfast · 30 min",
+    kind: "breakfast",
+    color: "#b52b27",
+  },
+  { id: "dal", title: "Tadka dal", by: "Dinner · 40 min", kind: "dinner", color: "#d9a441" },
+  {
+    id: "focaccia",
+    title: "Rosemary focaccia",
+    by: "Baking · 3 h",
+    kind: "baking",
+    color: "#7a8f4a",
+  },
+  { id: "pho", title: "Chicken pho", by: "Dinner · 2 h", kind: "dinner", color: "#3a5a8c" },
+  {
+    id: "scones",
+    title: "Cheddar scones",
+    by: "Baking · 45 min",
+    kind: "baking",
+    color: "#8a5a2b",
+  },
+];
+
+const groceries = [
+  { id: "eggs", title: "Eggs", detail: "6" },
+  { id: "tomatoes", title: "Tomatoes", detail: "4, ripe" },
+  { id: "cumin", title: "Cumin", detail: "Already in the pantry", disabled: true },
+  { id: "feta", title: "Feta", detail: "200 g" },
+  { id: "bread", title: "Crusty bread", detail: "1 loaf" },
+];
+
+function FindAndQueue() {
+  const [kind, setKind] = useState(["all"]);
+  const [diets, setDiets] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [picked, setPicked] = useState<string[]>(["eggs"]);
+  const [saving, setSaving] = useState<{ state: Task["state"] | "idle"; progress: number }>({
+    state: "idle",
+    progress: 0,
+  });
+  const shown = recipes.filter((recipe) => kind[0] === "all" || recipe.kind === kind[0]);
+  function save() {
+    setSaving({ state: "running", progress: 0 });
+    let progress = 0;
+    const tick = setInterval(() => {
+      progress += 25;
+      setSaving({ state: progress >= 100 ? "done" : "running", progress });
+      if (progress >= 100) clearInterval(tick);
+    }, 400);
+  }
+  return (
+    <Section
+      title="Find, pick, and queue"
+      note="Filter chips narrow a list, single or several at a time. A card grid lays out results as a grid or one scrolling row, with placeholders while more load, and loads more only when asked. A selectable list picks rows one by one, by range with shift, or all at once. A task list follows work in the background, and a progress button shows one task's state where it started."
+    >
+      <div className="flex flex-col gap-4">
+        <FilterChips
+          label="Kind of recipe"
+          single
+          value={kind}
+          onValueChange={setKind}
+          chips={[
+            { value: "all", label: "All" },
+            { value: "breakfast", label: "Breakfast" },
+            { value: "dinner", label: "Dinner" },
+            { value: "baking", label: "Baking" },
+          ]}
+        />
+        <FilterChips
+          label="Diet"
+          value={diets}
+          onValueChange={setDiets}
+          chips={[
+            { value: "vegetarian", label: "Vegetarian", count: 3 },
+            { value: "vegan", label: "Vegan", count: 1 },
+            { value: "gluten-free", label: "Gluten free", count: 2 },
+          ]}
+        />
+        <CardGrid
+          label="Recipes"
+          pending={loading ? 3 : 0}
+          placeholderClassName="aspect-square"
+          more={{
+            label: "Load more",
+            loading,
+            onLoad: () => {
+              setLoading(true);
+              setTimeout(() => setLoading(false), 1200);
+            },
+          }}
+        >
+          {shown.map((recipe) => (
+            <div key={recipe.id}>
+              <img
+                src={thumbnail(recipe.color, true)}
+                alt=""
+                className="aspect-square w-full rounded-md object-cover"
+              />
+              <p className="mt-2.5 font-semibold">{recipe.title}</p>
+              <p className="text-sm text-muted">{recipe.by}</p>
+            </div>
+          ))}
+        </CardGrid>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <SelectableList
+              label="Groceries for shakshuka"
+              items={groceries}
+              selected={picked}
+              onSelectedChange={setPicked}
+              actions={
+                <Button variant="primary" size="sm" disabled={picked.length === 0}>
+                  Add to list
+                </Button>
+              }
+            />
+          </Card>
+          <Card>
+            <TaskList
+              label="Imports"
+              onCancel={() => undefined}
+              onRetry={() => undefined}
+              tasks={[
+                { id: "a", title: "Grandma's recipe cards.pdf", state: "running", progress: 64 },
+                { id: "b", title: "Weeknight dinners.csv", state: "queued" },
+                {
+                  id: "c",
+                  title: "bread-notes.txt",
+                  state: "failed",
+                  problem: "This file has no recipes in it.",
+                },
+                { id: "d", title: "Holiday baking.pdf", state: "done", detail: "12 recipes" },
+              ]}
+            />
+            <ProgressButton
+              state={saving.state}
+              progress={saving.progress}
+              working="Saving"
+              done="Saved"
+              onClick={
+                saving.state === "idle" ? save : () => setSaving({ state: "idle", progress: 0 })
+              }
+              className="self-start"
+            >
+              Save for offline
+            </ProgressButton>
+          </Card>
+        </div>
+      </div>
+    </Section>
+  );
+}
 
 export function Showcase() {
   const [reading, setReading] = useState(0.3);
@@ -546,6 +708,8 @@ export function Showcase() {
             code={"git clone https://github.com/Alice-Lilith/tapestry\ncd tapestry\nmake dev"}
           />
         </Section>
+
+        <FindAndQueue />
 
         <Section
           title="Notes, drawing, and app navigation"
